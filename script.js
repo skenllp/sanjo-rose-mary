@@ -8,9 +8,28 @@ const audio = document.getElementById('bg-music');
 const muteBtn = document.getElementById('mute-btn');
 const iconSound = document.getElementById('icon-sound');
 const iconMuted = document.getElementById('icon-muted');
-let started = false;
+
+let musicStarted = false; // becomes true only once play() actually succeeds
+let opened = false;       // guards against openInvite() running more than once
+
+// Single source of truth for starting music. Safe to call repeatedly —
+// it only marks success once the promise actually resolves, so an early
+// failed attempt (e.g. a gesture that doesn't count on some browsers)
+// never blocks a later, better attempt.
+function tryPlayMusic() {
+  if (musicStarted) return;
+  audio.volume = 0.45;
+  audio.play().then(() => {
+    musicStarted = true;
+  }).catch(() => {
+    // still blocked — a later user gesture will try again
+  });
+}
 
 function openInvite() {
+  if (opened) return; // prevent double-fire from bubbling touch/click events
+  opened = true;
+
   cover.classList.add('open');
   main.classList.add('show');
   document.documentElement.classList.remove('locked');
@@ -18,24 +37,18 @@ function openInvite() {
     cover.classList.add('hidden');
   }, 1250);
 
-  // Start music on the open button click — guaranteed trusted gesture
-  if (!started) {
-    started = true;          // mark immediately so re-taps don't double-call
-    audio.volume = 0.45;
-    audio.play().catch(() => {});
-  }
+  // This tap is a guaranteed trusted gesture — best chance for audio to start
+  tryPlayMusic();
 }
 
-document.getElementById('tapToOpen').addEventListener('click', openInvite);
-document.getElementById('tapToOpen').addEventListener('touchend', (e) => { e.preventDefault(); openInvite(); });
+// Only one listener needed on the outer cover — tapToOpen is inside it,
+// so a tap anywhere on the cover (including the seal) already bubbles here.
 cover.addEventListener('click', openInvite);
 cover.addEventListener('touchend', (e) => {
-  // only fire if the touch didn't start on the mute button
-  if (!e.target.closest('#mute-btn')) {
-    e.preventDefault();
-    openInvite();
-  }
-});
+  if (e.target.closest('#mute-btn')) return; // let the mute button handle its own taps
+  e.preventDefault();
+  openInvite();
+}, { passive: false });
 
 // ---- Countdown timer ----
 // Target date: August 27, 2026 at 11:00 AM IST (UTC+5:30)
@@ -61,33 +74,22 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// ---- Background music autoplay ----
+// ---- Background music: additional fallback attempts ----
+// Covers people who scroll or tap elsewhere before hitting "tap to open"
+// (e.g. if opened is somehow already true from a prior state).
+document.addEventListener('click', tryPlayMusic, { once: true });
+document.addEventListener('scroll', tryPlayMusic, { once: true, passive: true });
+document.addEventListener('touchstart', tryPlayMusic, { once: true, passive: true });
 
-function startMusic() {
-  if (!started) {
-    audio.volume = 0.45;
-    audio.play().catch(() => {}); // silently fail if still blocked by browser policy
-    started = true;
-  }
-}
+// Also try immediate autoplay on load (works on some desktop browsers,
+// almost always blocked on mobile — that's fine, the gesture-based
+// attempts above are the real path on phones).
+window.addEventListener('load', tryPlayMusic);
 
-// Attempt autoplay on first user interaction
-document.addEventListener('click', startMusic, { once: true });
-document.addEventListener('scroll', startMusic, { once: true });
-document.addEventListener('touchstart', startMusic, { once: true });
-
-// Also try immediate autoplay on load
-window.addEventListener('load', () => {
-  audio.volume = 0.45;
-  audio.play().then(() => {
-    started = true;
-  }).catch(() => {});
-});
-
-// Mute / unmute toggle
+// ---- Mute / unmute toggle ----
 muteBtn.addEventListener('click', (e) => {
-  e.stopPropagation(); // prevent the startMusic 'once' listener from firing twice if clicking the button first
-  startMusic();
+  e.stopPropagation(); // don't let this bubble to cover's click/touchend
+  tryPlayMusic();
   if (audio.paused) {
     audio.play().catch(() => {});
     iconSound.style.display = '';
