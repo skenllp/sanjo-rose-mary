@@ -3,6 +3,13 @@ const cover = document.getElementById('cover');
 const main = document.getElementById('main');
 document.documentElement.classList.add('locked');
 
+// ---- Background music setup ----
+const audio = document.getElementById('bg-music');
+const muteBtn = document.getElementById('mute-btn');
+const iconSound = document.getElementById('icon-sound');
+const iconMuted = document.getElementById('icon-muted');
+let started = false;
+
 function openInvite() {
   cover.classList.add('open');
   main.classList.add('show');
@@ -10,6 +17,14 @@ function openInvite() {
   setTimeout(() => {
     cover.classList.add('hidden');
   }, 1250);
+
+  // Start music on the open button click — guaranteed trusted gesture
+  if (!started) {
+    audio.volume = 0.45;
+    audio.play().then(() => {
+      started = true;
+    }).catch(() => {});
+  }
 }
 
 document.getElementById('tapToOpen').addEventListener('click', openInvite);
@@ -40,12 +55,6 @@ tick();
 setInterval(tick, 1000);
 
 // ---- Background music autoplay ----
-const audio = document.getElementById('bg-music');
-const muteBtn = document.getElementById('mute-btn');
-const iconSound = document.getElementById('icon-sound');
-const iconMuted = document.getElementById('icon-muted');
-
-let started = false;
 
 function startMusic() {
   if (!started) {
