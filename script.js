@@ -20,15 +20,22 @@ function openInvite() {
 
   // Start music on the open button click — guaranteed trusted gesture
   if (!started) {
+    started = true;          // mark immediately so re-taps don't double-call
     audio.volume = 0.45;
-    audio.play().then(() => {
-      started = true;
-    }).catch(() => {});
+    audio.play().catch(() => {});
   }
 }
 
 document.getElementById('tapToOpen').addEventListener('click', openInvite);
+document.getElementById('tapToOpen').addEventListener('touchend', (e) => { e.preventDefault(); openInvite(); });
 cover.addEventListener('click', openInvite);
+cover.addEventListener('touchend', (e) => {
+  // only fire if the touch didn't start on the mute button
+  if (!e.target.closest('#mute-btn')) {
+    e.preventDefault();
+    openInvite();
+  }
+});
 
 // ---- Countdown timer ----
 // Target date: August 27, 2026 at 11:00 AM IST (UTC+5:30)
