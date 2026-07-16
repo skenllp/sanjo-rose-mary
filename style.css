@@ -272,7 +272,7 @@ h1, h2, h3 {
 }
 
 .cover-name .n {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: 40px;
   color: #F3E4C9;
   line-height: 1;
@@ -343,7 +343,7 @@ section {
 }
 
 .hero-names {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: clamp(52px, 11vw, 92px);
   color: var(--rosewood);
   line-height: 1.05;
@@ -554,7 +554,7 @@ section {
 }
 
 .amp {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: 44px;
   color: var(--gold);
   align-self: center;
@@ -577,7 +577,7 @@ section {
 }
 
 .events h2 {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: 48px;
   margin-top: 6px;
 }
@@ -657,7 +657,7 @@ section {
 }
 
 .venue h2 {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: 48px;
   margin-top: 6px;
 }
@@ -701,11 +701,11 @@ section {
   line-height: 0;
 }
 
-.venue-map img {
+.venue-map iframe {
   width: 100%;
-  height: auto;
+  height: 320px;
+  border: 0;
   display: block;
-  object-fit: cover;
 }
 
 .venue-btn {
@@ -780,7 +780,7 @@ section {
 }
 
 .photo-caption .amp2 {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: 30px;
   display: block;
   margin-top: 6px;
@@ -796,7 +796,7 @@ section {
 }
 
 .closing .names {
-  font-family: 'Mrs Saint Delafield', cursive;
+  font-family: 'Great Vibes', cursive;
   font-size: clamp(48px, 10vw, 80px);
   color: #F3E4C9;
   margin: 16px 0 10px;
